@@ -1,0 +1,15 @@
+# Dependabot: weekly dependency and security updates.
+# Security updates also need "Dependabot security updates" turned on in
+# Settings > Code security.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/install"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
