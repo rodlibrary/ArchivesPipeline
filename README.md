@@ -1,12 +1,12 @@
 # Archives Pipeline
 
-Automation for Data Accessioner, FITS, XSLTProcessor, hashlib, Microsoft Defender, and DART.
+Archives Pipeline ingests and verifies files, identifies formats, generates accession reports, and optionally creates BagIt packages. It bundles FITS 1.6.0 and uses its DROID integration for format identification. Python handles ingest and fixity, lxml runs the adapted XSLT Processor report stylesheets, and bagit-python supports packaging and validation. On Windows, the pipeline can invoke the installed Microsoft Defender. Data Accessioner, DAFixity, and DART are workflow references.
 
 [Installation](install/INSTALLATION.md) · [How to Use](HOW_TO_USE.md) · [Developer Options](DEVELOPER_OPTIONS.md)
 
 ---
 
-## Data Accessioner
+## Ingest
 - Transfers files from disks onto a file server
 - Output: XML file and the full directory from the input
 - How the function works:
@@ -25,7 +25,7 @@ Automation for Data Accessioner, FITS, XSLTProcessor, hashlib, Microsoft Defende
 - Records PRONOM/PUID format identification when available
 
 
-## XSLT Processor
+## XSLT reports
 - Parses the XML report from the accession process
 - Output: CSV and HTML reports
 - How the function works:
@@ -80,6 +80,10 @@ The CSV report contains one row per file with the following information:
 ## Resume / Status
 - Processing steps can be selected and run separately.
 - The pipeline keeps a status file so users can return later and continue unfinished processing.
+
+## License
+
+First-party Archives Pipeline code is licensed under [GNU GPL v3.0](LICENSE). Third-party components retain their original terms. See the [third-party license inventory](licenses/THIRD-PARTY-INVENTORY.md).
 
 ## Contributors
 
