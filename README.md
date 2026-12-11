@@ -83,7 +83,7 @@ The CSV report contains one row per file with the following information:
 
 ## License
 
-First-party Archives Pipeline code is licensed under [GNU GPL v3.0](LICENSE). Third-party components retain their original terms. See the [third-party license inventory](licenses/THIRD-PARTY-INVENTORY.md).
+First-party Archives Pipeline code is licensed under [GNU GPL v3.0](LICENSE). Third-party components retain their original terms. See the [third-party licenses](licenses/README.md).
 
 ## Contributors
 
