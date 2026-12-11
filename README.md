@@ -6,6 +6,15 @@ Archives Pipeline ingests and verifies files, identifies formats, generates acce
 
 ---
 
+## Application Interface
+
+The Archives Pipeline provides a unified graphical interface
+for digital preservation, with selectable processing steps,
+resumable processing, progress monitoring, and status reporting.
+
+<img width="865" height="1050" alt="GUI-SS" src="https://github.com/user-attachments/assets/b16e4e5b-5240-4167-a8fc-396adfbc12fe" />
+
+
 ## Ingest
 - Transfers files from disks onto a file server
 - Output: XML file and the full directory from the input
