@@ -48,7 +48,7 @@ The CSV report contains one row per file with the following information:
 | Field                                           | Description                                       |
 | ----------------------------------------------- | ------------------------------------------------- |
 | `directory path`, `file name`, `file extension` | File location, name, and extension.               |
-| `last modified`, `size (bytes)`                 | Last modified date and file size.                 |
+| `last modified`, `size (bytes)`                 | Original last modified date (UTC) and file size.  |
 | `SHA-256`, `MD5`                                | Checksums used to verify file integrity.          |
 | `file format`, `format version`                 | File format and version identified by FITS.       |
 | `format registry key/PUID`, `MIME Type`         | Standard identifiers describing file formats.     |
@@ -89,6 +89,46 @@ The CSV report contains one row per file with the following information:
 ## Resume / Status
 - Processing steps can be selected and run separately.
 - The pipeline keeps a status file so users can return later and continue unfinished processing.
+
+## Using files in an AWS S3 bucket
+
+The pipeline does not connect to AWS directly. It can read files from an S3 bucket that is mapped as a drive or folder on your computer.
+
+**Recommended workflow**
+
+1. Set **Input Directory** to the folder on the mapped bucket.
+2. Set **Output Directory** to a local disk with enough free space for the whole accession, plus a second copy if you create a TAR.
+3. Leave **Move files instead of copy** unselected so the originals stay in the bucket.
+4. Run the steps you need, and check the fixity results.
+5. Upload the finished accession folder with [rclone](https://rclone.org/), then compare the two copies:
+
+   ```sh
+   rclone copy "path/to/output/ACCESSION" "remote:bucket/ACCESSION"
+   rclone check "path/to/output/ACCESSION" "remote:bucket/ACCESSION"
+   ```
+
+Try a small test collection first.
+
+**File dates:** S3 shows the upload date as an object's last modified date. `rclone copy` keeps the original date in the object's metadata, but `aws s3 sync` and `aws s3 cp` do not. Files that were uploaded without their original dates will show the upload date when the pipeline reads them.
+
+**Saving output directly to the bucket**
+
+| Mapping method | Use as input | Use as output |
+| --- | --- | --- |
+| rclone mount | Yes | Yes, except TAR. Use `--vfs-cache-mode writes` or `full`. |
+| Amazon S3 File Gateway | Expected to work; not tested | Expected to work except TAR; not tested |
+| Mountpoint for Amazon S3 | May work; not tested | No. It cannot modify existing files. |
+
+- **TAR creation fails** on these mappings because it needs hard links, which they do not support. APTrust uploads require a TAR, so use a local Output Directory for them.
+- **Bagging** moves every file into a `data/` folder, which can make S3 rewrite each object. An interrupted run can leave a partly built bag, with no automatic rollback.
+- **Uploads can lag behind the pipeline.** Wait for them to finish before disconnecting. A fixity check may read the local cache instead of the copy in S3.
+
+**Speed, cost and archived files**
+
+- Ingest, fixity, bagging and validation each read every file in full. Running them on a mapped bucket can be slow and add AWS charges.
+- Restore files from S3 Glacier Flexible Retrieval or Deep Archive before processing them.
+
+The rclone results come from a small test on Linux with an emulated S3 bucket. Windows, Microsoft Defender scanning of mapped drives, and a live AWS bucket have not been tested.
 
 ## License
 

@@ -2,7 +2,7 @@ from pathlib import Path
 from pipeline_state import (documentation_dir, is_managed_documentation, collection_paths, collection_walk,
                             collection_directory, load_status, create_status)
 import hashlib
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from lxml import etree as LET
 import uuid
 import logging
@@ -866,10 +866,13 @@ def ingest_accession(data_directory, output_folder, accession_number,
             except Exception:
                 logging.warning("Could not update accession progress.", exc_info=True)
 
-    def finish_file(dest_path, rel_path, checksum):
+    def finish_file(dest_path, rel_path, checksum, mtime_ns):
+        # Epoch arithmetic also handles pre-1970 dates on Windows.
+        modified = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=mtime_ns // 10**9)
         file_el = LET.SubElement(
             accession_el, "file",
             name=(Path(data_directory.name) / rel_path).as_posix(),
+            last_modified=modified.isoformat(),
             size=str(dest_path.stat().st_size),
             SHA256=checksum,
         )
@@ -926,7 +929,7 @@ def ingest_accession(data_directory, output_folder, accession_number,
         checksum = compute_sha256(dest_path)
         os.utime(dest_path, ns=(stat_src.st_atime_ns, stat_src.st_mtime_ns))
         report_progress(rel_path)
-        finish_file(dest_path, rel_path, checksum)
+        finish_file(dest_path, rel_path, checksum, stat_src.st_mtime_ns)
         completed += 1
 
     xml_output_file = new_document(output_folder, f"{accession_number}.xml", accession_number)
