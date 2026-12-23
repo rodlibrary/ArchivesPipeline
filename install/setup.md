@@ -1,6 +1,6 @@
 # Environment setup
 
-Use Python 3.10 or later with Tkinter available. Official Python installers for Windows include Tkinter; on Linux, install your distribution's Tkinter package if needed (for example, `python3-tk`).
+Use Python 3.12 or later with Tkinter available. Official Python installers for Windows include Tkinter; on Linux, install your distribution's Tkinter package if needed (for example, `python3-tk`).
 
 ## Python dependencies
 
